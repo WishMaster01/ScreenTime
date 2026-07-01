@@ -70,7 +70,7 @@ const Navbar = () => {
             scrollTo(0, 0);
             setIsOpen(false);
           }}
-          to="/movies"
+          to="/discover"
         >
           DISCOVER
         </Link>

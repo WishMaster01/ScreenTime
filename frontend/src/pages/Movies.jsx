@@ -3,13 +3,28 @@ import MoviesCard from "../components/MoviesCard.jsx";
 import BlurCircle from "../components/BlurCircle.jsx";
 import Loading from "../components/Loading.jsx";
 import { useAppContext } from "../context/AppContext.jsx";
+import { Film, RefreshCw, WifiOff } from "lucide-react";
 
 const Movies = () => {
-  const { shows } = useAppContext();
-  const loading = shows.length === 0;
+  const { shows, showsLoading, showsError, fetchShows } = useAppContext();
 
-  if (loading) {
+  if (showsLoading) {
     return <Loading />;
+  }
+
+  if (showsError) {
+    return (
+      <main className="min-h-[80vh] px-6 pt-36 grid place-items-center">
+        <div className="max-w-lg text-center rounded-3xl border border-red-400/20 bg-red-400/5 p-8 md:p-12">
+          <WifiOff className="w-12 h-12 text-primary mx-auto" />
+          <h1 className="text-2xl font-semibold mt-5">Movies are temporarily unavailable</h1>
+          <p className="text-gray-400 mt-3">{showsError}</p>
+          <button onClick={fetchShows} className="mt-7 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-medium">
+            <RefreshCw className="w-4 h-4" /> Try again
+          </button>
+        </div>
+      </main>
+    );
   }
 
   return shows.length > 0 ? (
@@ -25,9 +40,16 @@ const Movies = () => {
       </div>
     </div>
   ) : (
-    <div className="flex flex-col items-center justify-center h-screen">
-      <h1 className="text-3xl font-bold text-center">NO MOVIES AVAILABLE!!</h1>
-    </div>
+    <main className="min-h-[80vh] px-6 pt-36 grid place-items-center">
+      <div className="max-w-lg text-center rounded-3xl border border-white/10 bg-white/[0.03] p-8 md:p-12">
+        <Film className="w-12 h-12 text-primary mx-auto" />
+        <h1 className="text-2xl font-semibold mt-5">No movies are showing right now</h1>
+        <p className="text-gray-400 mt-3">New movies will appear here after an administrator creates upcoming showtimes.</p>
+        <button onClick={fetchShows} className="mt-7 inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3 font-medium hover:border-primary">
+          <RefreshCw className="w-4 h-4" /> Check again
+        </button>
+      </div>
+    </main>
   );
 };
 

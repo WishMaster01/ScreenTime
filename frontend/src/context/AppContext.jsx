@@ -12,6 +12,8 @@ export const AppContext = createContext();
 export const AppProvider = ({ children }) => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [shows, setShows] = useState([]);
+  const [showsLoading, setShowsLoading] = useState(true);
+  const [showsError, setShowsError] = useState("");
   const [favoriteMovies, setFavoriteMovies] = useState([]);
 
   const image_base_url = import.meta.env.VITE_TMDB_IMAGE_BASE_URL;
@@ -39,16 +41,27 @@ export const AppProvider = ({ children }) => {
   }, [getToken, location.pathname, navigate]);
 
   const fetchShows = useCallback(async () => {
+    const startedAt = Date.now();
+    setShowsLoading(true);
+    setShowsError("");
     try {
-      const { data } = await axios.get("/api/show/all");
+      const { data } = await axios.get("/api/show/all", { timeout: 10_000 });
 
       if (data.success) {
-        setShows(data.shows);
+        setShows(Array.isArray(data.shows) ? data.shows : []);
       } else {
-        toast.error(data.message);
+        setShowsError(data.message || "Movies could not be loaded.");
       }
     } catch (error) {
-      console.log(error);
+      setShowsError(
+        error.code === "ECONNABORTED"
+          ? "The movie service took too long to respond."
+          : "We could not connect to the movie service.",
+      );
+    } finally {
+      const remainingDelay = Math.max(0, 1_200 - (Date.now() - startedAt));
+      if (remainingDelay) await new Promise((resolve) => setTimeout(resolve, remainingDelay));
+      setShowsLoading(false);
     }
   }, []);
 
@@ -87,6 +100,9 @@ export const AppProvider = ({ children }) => {
     navigate,
     isAdmin,
     shows,
+    showsLoading,
+    showsError,
+    fetchShows,
     favoriteMovies,
     fetchFavoriteMovies,
     image_base_url,

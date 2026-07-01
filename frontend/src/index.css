@@ -33,6 +33,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .pill { @apply flex items-center gap-2 rounded-full bg-white/[0.06] px-4 py-2 text-sm; }
 .pill svg { @apply w-4 text-primary; }
 .field { @apply rounded-xl border border-white/10 bg-black/30 px-4 py-3 outline-none focus:border-primary; }
+.contact-icon { @apply grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary; }
+.contact-icon svg { @apply h-5 w-5; }
 
 .no-scrollbar {
   scrollbar-width: none;
