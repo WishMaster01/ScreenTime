@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Loading from "../../components/Loading.jsx";
 import Title from "../../components/admin/Title.jsx";
 import { dateFormat } from "../../library/dateFormat.js";
@@ -13,7 +13,7 @@ const ListShows = () => {
   const [shows, setShows] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const getAllShows = async () => {
+  const getAllShows = useCallback(async () => {
     try {
       // // Simulate fetching data
       // setShows([
@@ -62,13 +62,13 @@ const ListShows = () => {
       toast.error("Error fetching shows");
       setLoading(false);
     }
-  };
+  }, [axios, getToken]);
 
   useEffect(() => {
     if (user) {
       getAllShows();
     }
-  }, [user]);
+  }, [getAllShows, user]);
 
   if (loading) {
     return <Loading />;

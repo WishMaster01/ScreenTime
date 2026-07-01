@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Loading from "../components/Loading.jsx";
 import BlurCircle from "../components/BlurCircle.jsx";
 import timeFormat from "../library/timeFormat.js";
@@ -14,7 +14,7 @@ const MyBookings = () => {
   const [bookings, setBookings] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const getMyBookings = async () => {
+  const getMyBookings = useCallback(async () => {
     // setBookings(dummyBookingData);
     // setIsLoading(false);
     try {
@@ -33,13 +33,13 @@ const MyBookings = () => {
       setIsLoading(false);
       console.error("Error fetching bookings:", error);
     }
-  };
+  }, [axios, getToken]);
 
   useEffect(() => {
     if (user) {
       getMyBookings();
     }
-  }, [user]);
+  }, [getMyBookings, user]);
 
   return !isLoading ? (
     <div className="relative px-6 md:px-16 lg:px-40  pt-30 md:pt-40 min-h-[80vh]">

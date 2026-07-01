@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { assets } from "../assets/assets.js";
 import Loading from "../components/Loading.jsx";
@@ -29,7 +29,7 @@ const SeatLayout = () => {
 
   const navigate = useNavigate();
 
-  const getShow = async () => {
+  const getShow = useCallback(async () => {
     // const show = dummyShowsData.find((show) => show._id === id);
     // if (show) {
     //   setShow({
@@ -47,7 +47,7 @@ const SeatLayout = () => {
     } catch (error) {
       console.log(error.message);
     }
-  };
+  }, [axios, id]);
 
   const handleSeatClick = (seatId) => {
     if (!selectedTime) {
@@ -93,7 +93,7 @@ const SeatLayout = () => {
     </div>
   );
 
-  const getOccupiedSeats = async () => {
+  const getOccupiedSeats = useCallback(async () => {
     try {
       const { data } = await axios.get(
         `/api/booking/seats/${selectedTime.showId}`,
@@ -108,9 +108,9 @@ const SeatLayout = () => {
       toast.error(error.message);
       console.log(error.message);
     }
-  };
+  }, [axios, selectedTime]);
 
-  const getSmartOptions = async () => {
+  const getSmartOptions = useCallback(async () => {
     try {
       const groupSize = Math.max(1, selectedSeats.length || 2);
       const [{ data: seatData }, { data: priceData }] = await Promise.all([
@@ -120,7 +120,7 @@ const SeatLayout = () => {
       if (seatData.success) setRecommendations(seatData.recommendations);
       if (priceData.success) setPricing(priceData.pricing);
     } catch (error) { console.error("Smart seat options failed", error); }
-  };
+  }, [axios, selectedSeats.length, selectedTime]);
 
   const bookTIckets = async () => {
     try {
@@ -153,18 +153,14 @@ const SeatLayout = () => {
 
   useEffect(() => {
     getShow();
-  }, []);
+  }, [getShow]);
 
   useEffect(() => {
     if (selectedTime) {
       getOccupiedSeats();
       getSmartOptions();
     }
-  }, [selectedTime]);
-
-  useEffect(() => {
-    if (selectedTime) getSmartOptions();
-  }, [selectedSeats.length]);
+  }, [getOccupiedSeats, getSmartOptions, selectedTime]);
 
   return show ? (
     <div className="flex flex-col md:flex-row px-6 md:px-16 lg:px-40 xl:px-44 py-30 md:pt-50">

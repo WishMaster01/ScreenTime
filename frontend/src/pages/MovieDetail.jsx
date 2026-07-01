@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import BlurCircle from "../components/BlurCircle.jsx";
 import { HeartIcon, PlayCircleIcon, StarIcon } from "lucide-react";
@@ -26,7 +26,7 @@ const MovieDetail = () => {
     image_base_url,
   } = useAppContext();
 
-  const getShow = async () => {
+  const getShow = useCallback(async () => {
     // const show = dummyShowsData.find((show) => show._id === id);
     // if (show) {
     //   setShow({
@@ -50,7 +50,7 @@ const MovieDetail = () => {
     } catch (error) {
       console.error("Error fetching show:", error);
     }
-  };
+  }, [axios, id]);
 
   const handleFavorite = async () => {
     try {
@@ -81,7 +81,7 @@ const MovieDetail = () => {
 
   useEffect(() => {
     getShow();
-  }, [id]);
+  }, [getShow]);
 
   return show ? (
     <div className="px-6 md:px-16 lg:px-40 xl:px-44 pt-30 md:pt-50">

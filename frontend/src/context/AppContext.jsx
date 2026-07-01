@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import axios from "axios";
 import { useAuth, useUser } from "@clerk/clerk-react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -21,7 +21,7 @@ export const AppProvider = ({ children }) => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const fetchIsAdmin = async () => {
+  const fetchIsAdmin = useCallback(async () => {
     try {
       const { data } = await axios.get("/api/admin/is-admin", {
         headers: { Authorization: `Bearer ${await getToken()}` },
@@ -36,9 +36,9 @@ export const AppProvider = ({ children }) => {
     } catch (error) {
       console.log(error);
     }
-  };
+  }, [getToken, location.pathname, navigate]);
 
-  const fetchShows = async () => {
+  const fetchShows = useCallback(async () => {
     try {
       const { data } = await axios.get("/api/show/all");
 
@@ -50,9 +50,9 @@ export const AppProvider = ({ children }) => {
     } catch (error) {
       console.log(error);
     }
-  };
+  }, []);
 
-  const fetchFavoriteMovies = async () => {
+  const fetchFavoriteMovies = useCallback(async () => {
     try {
       const { data } = await axios.get("/api/user/favorites", {
         headers: { Authorization: `Bearer ${await getToken()}` },
@@ -66,18 +66,18 @@ export const AppProvider = ({ children }) => {
     } catch (error) {
       console.log(error);
     }
-  };
+  }, [getToken]);
 
   useEffect(() => {
     fetchShows();
-  }, []);
+  }, [fetchShows]);
 
   useEffect(() => {
     if (user) {
       fetchIsAdmin();
       fetchFavoriteMovies();
     }
-  }, [user]);
+  }, [fetchFavoriteMovies, fetchIsAdmin, user]);
 
   const value = {
     axios,

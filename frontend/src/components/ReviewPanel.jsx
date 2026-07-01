@@ -1,5 +1,5 @@
 import { Star } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { useAppContext } from "../context/AppContext.jsx";
 
@@ -8,8 +8,8 @@ const ReviewPanel = ({ movieId }) => {
   const [data, setData] = useState({ reviews: [], summary: null });
   const [rating, setRating] = useState(5);
   const [content, setContent] = useState("");
-  const load = async () => { const response = await axios.get(`/api/reviews/${movieId}`); if (response.data.success) setData(response.data); };
-  useEffect(() => { load().catch(console.error); }, [movieId]);
+  const load = useCallback(async () => { const response = await axios.get(`/api/reviews/${movieId}`); if (response.data.success) setData(response.data); }, [axios, movieId]);
+  useEffect(() => { load().catch(console.error); }, [load]);
 
   const submit = async () => {
     if (!user) return toast.error("Sign in to review this movie");

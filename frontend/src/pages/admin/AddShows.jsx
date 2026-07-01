@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Loading from "../../components/Loading.jsx";
 import Title from "../../components/admin/Title.jsx";
 import { CheckIcon, XCircleIcon, StarIcon } from "lucide-react";
@@ -17,7 +17,7 @@ const AddShows = () => {
   const [showPrice, setShowPrice] = useState("");
   const [addingShows, setAddingShows] = useState(false);
 
-  const fetchNowPlayingMovies = async () => {
+  const fetchNowPlayingMovies = useCallback(async () => {
     // Simulate fetching data
     // setNowPLayingMovies(dummyShowsData);
     try {
@@ -31,7 +31,7 @@ const AddShows = () => {
     } catch (error) {
       console.log("Error fetching movies in AddShows.jsx", error);
     }
-  };
+  }, [axios, getToken]);
 
   const handleDateTimeAdd = () => {
     if (!dateTimeInput) {
@@ -144,7 +144,7 @@ const AddShows = () => {
     if (user) {
       fetchNowPlayingMovies();
     }
-  }, [user]);
+  }, [fetchNowPlayingMovies, user]);
 
   return nowPlayingMovies.length > 0 ? (
     <div className="min-h-screen bg-gray-900 text-gray-100 p-4 sm:p-6 lg:p-8">

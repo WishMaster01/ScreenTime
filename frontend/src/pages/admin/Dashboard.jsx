@@ -5,7 +5,7 @@ import {
   StarIcon,
   UsersIcon,
 } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Loading from "../../components/Loading.jsx";
 import Title from "../../components/admin/Title.jsx";
 import BlurCircle from "../../components/BlurCircle.jsx";
@@ -57,7 +57,7 @@ const Dashboard = () => {
     },
   ];
 
-  const fetchDashboardData = async () => {
+  const fetchDashboardData = useCallback(async () => {
     // setDashboardData(dummyDashboardData);
     // setLoading(false);
     try {
@@ -84,7 +84,7 @@ const Dashboard = () => {
         totalUser: 0,
       });
     }
-  };
+  }, [axios, getToken]);
 
   useEffect(() => {
     if (user) {
@@ -95,7 +95,7 @@ const Dashboard = () => {
       };
       loadAnalytics().catch(console.error);
     }
-  }, []);
+  }, [axios, fetchDashboardData, getToken, user]);
 
   if (loading) {
     return <Loading />;

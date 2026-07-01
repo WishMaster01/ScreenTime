@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Loading from "../../components/Loading.jsx";
 import Title from "../../components/admin/Title.jsx";
 import { dateFormat } from "../../library/dateFormat.js";
@@ -13,7 +13,7 @@ const ListBookings = () => {
   const [bookings, setBookings] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const getAllBookings = async () => {
+  const getAllBookings = useCallback(async () => {
     // setBookings(dummyBookingData);
     // setIsLoading(false);
     try {
@@ -33,13 +33,13 @@ const ListBookings = () => {
       setIsLoading(false);
       console.log(error);
     }
-  };
+  }, [axios, getToken]);
 
   useEffect(() => {
     if (user) {
       getAllBookings();
     }
-  }, [user]);
+  }, [getAllBookings, user]);
 
   if (isLoading) {
     return <Loading />;
