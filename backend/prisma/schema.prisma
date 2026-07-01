@@ -1,0 +1,217 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id                String                  @id
+  name              String
+  email             String                  @unique
+  image             String?
+  loyaltyPoints     Int                     @default(0)
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+  bookings          Booking[]
+  preference        UserPreference?
+  interactions      UserInteraction[]
+  reviews           Review[]
+  conversations     AssistantConversation[]
+  notifications     Notification[]
+  loyaltyLedger     LoyaltyLedger[]
+  createdWatchPlans WatchPartyPlan[]        @relation("PlanCreator")
+  planParticipants  WatchPartyParticipant[]
+  planVotes         WatchPartyVote[]
+}
+
+model Movie {
+  id               String            @id
+  title            String
+  overview         String
+  posterPath       String
+  backdropPath     String
+  releaseDate      String
+  originalLanguage String?
+  tagline          String?
+  genres           Json
+  casts            Json
+  voteAverage      Float
+  runtime          Int
+  ageRating        String?
+  trailerUrl       String?
+  crew             Json?
+  moodTags         Json?
+  subtitles        Json?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  shows            Show[]
+  interactions     UserInteraction[]
+  reviews          Review[]
+  watchPlans       WatchPartyPlan[]
+}
+
+model Show {
+  id            String           @id @default(cuid())
+  movieId       String
+  movie         Movie            @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  showDateTime  DateTime
+  showPrice     Float
+  occupiedSeats Json?
+  city          String           @default("Patna")
+  theatre       String           @default("ScreenTime Cinema")
+  screenFormat  String           @default("2D")
+  language      String           @default("English")
+  capacity      Int              @default(90)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  bookings      Booking[]
+  watchPlans    WatchPartyPlan[]
+}
+
+model Booking {
+  id           String         @id @default(cuid())
+  userId       String
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  showId       String
+  show         Show           @relation(fields: [showId], references: [id], onDelete: Cascade)
+  amount       Float
+  bookedSeats  Json
+  isPaid       Boolean        @default(false)
+  status       String         @default("CONFIRMED")
+  pricing      Json?
+  paymentLink  String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  loyaltyEntry LoyaltyLedger?
+}
+
+model UserPreference {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  likedGenres    Json     @default("[]")
+  languages      Json     @default("[]")
+  city           String?
+  seatPreference String?  @default("CENTER")
+  budget         Float?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model UserInteraction {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movieId   String?
+  movie     Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  type      String
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([movieId, type, createdAt])
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movieId    String
+  movie      Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  rating     Int
+  content    String
+  moderation Json?
+  isVisible  Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([userId, movieId])
+  @@index([movieId, createdAt])
+}
+
+model AssistantConversation {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages  Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, updatedAt])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  message   String
+  data      Json?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt, createdAt])
+}
+
+model LoyaltyLedger {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookingId String?  @unique
+  booking   Booking? @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  points    Int
+  reason    String
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model WatchPartyPlan {
+  id           String                  @id @default(cuid())
+  inviteCode   String                  @unique
+  creatorId    String
+  creator      User                    @relation("PlanCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  title        String
+  movieId      String?
+  movie        Movie?                  @relation(fields: [movieId], references: [id], onDelete: SetNull)
+  showId       String?
+  show         Show?                   @relation(fields: [showId], references: [id], onDelete: SetNull)
+  options      Json?
+  status       String                  @default("VOTING")
+  finalizedAt  DateTime?
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
+  participants WatchPartyParticipant[]
+  votes        WatchPartyVote[]
+}
+
+model WatchPartyParticipant {
+  id       String         @id @default(cuid())
+  planId   String
+  plan     WatchPartyPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt DateTime       @default(now())
+
+  @@unique([planId, userId])
+}
+
+model WatchPartyVote {
+  id        String         @id @default(cuid())
+  planId    String
+  plan      WatchPartyPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category  String
+  value     String
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@unique([planId, userId, category])
+  @@index([planId, category])
+}

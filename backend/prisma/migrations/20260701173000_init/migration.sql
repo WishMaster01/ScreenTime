@@ -1,0 +1,2 @@
+-- No-op migration retained to reconcile an earlier duplicate migration record.
+-- The schema was already created by 20260701115501_init.

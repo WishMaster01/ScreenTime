@@ -1,0 +1,48 @@
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Outfit:wght@100..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap");
+
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #f84565;
+  --color-primary-dull: #d63854;
+}
+
+* {
+  font-family: "Outfit", sans-serif;
+  scrollbar-width: thin;
+  scrollbar-color: #787777 #1e1e1e;
+}
+
+body {
+  color: white;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(248, 69, 101, 0.08), transparent 30rem),
+    radial-gradient(circle at 90% 30%, rgba(124, 58, 237, 0.08), transparent 35rem),
+    #09090b;
+  min-height: 100vh;
+}
+
+button, a { transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, transform 180ms ease; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid #f84565; outline-offset: 3px; }
+
+.dashboard-stat { @apply rounded-2xl border border-white/10 bg-white/[0.04] p-6; }
+.dashboard-stat svg { @apply text-primary; }
+.dashboard-stat p { @apply text-3xl font-bold mt-5; }
+.dashboard-stat span { @apply text-sm text-gray-400; }
+.empty-panel { @apply mt-5 rounded-2xl border border-dashed border-white/15 p-8 text-center text-gray-400; }
+.pill { @apply flex items-center gap-2 rounded-full bg-white/[0.06] px-4 py-2 text-sm; }
+.pill svg { @apply w-4 text-primary; }
+.field { @apply rounded-xl border border-white/10 bg-black/30 px-4 py-3 outline-none focus:border-primary; }
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+
+::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+}
